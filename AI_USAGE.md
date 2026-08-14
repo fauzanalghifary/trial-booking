@@ -3,59 +3,38 @@
 ## Tool used
 
 - OpenAI Codex
-- Used as a coding, design, debugging, and review collaborator
-- Final scope and architecture decisions were directed and reviewed by me
+  - Used as a coding, design, debugging, and review collaborator
+  - Final scope and architecture decisions were directed and reviewed by me
 
 ## What I used AI for
 
-- Breaking the assignment into incremental slices
-- Building the Next.js UI and API
-- Designing the SQLite schema and seed data
-- Reasoning about duplicate bookings and the last-seat race
-- Writing and refining unit tests
-- Diagnosing a React hydration mismatch
-- Configuring Vitest, Prettier, TypeScript, and GitHub Actions
-- Reviewing desktop and mobile UI states in the browser
-- Drafting documentation
+- Planning and implementing the frontend, API, and database layers
+- Reasoning about edge cases, debugging issues, and writing tests
+- Configuring project tooling, verifying the result, and drafting documentation
 
 ## Where AI helped me move faster
 
-- Carried the roster feature through types, SQL, API, UI, and tests in one context
-- Reduced context switching between frontend, backend, database, and verification
-- Repeated local CI checks and browser review after changes
+- **Scaffolding:** AI drafted repetitive project structure, types, components, and route boilerplate. This gave me more time to focus on product and technical decisions.
+- **Verification:** AI repeatedly ran tests, linting, type checks, production builds, and browser checks after each increment. This shortened the feedback loop while I reviewed the results.
 
 ## Where I corrected or rejected AI output
 
-- **API boundary:** rejected direct SQLite access from a Server Component and chose an explicit REST API.
-- **Data model:** rejected a `parents` table because authentication and ownership were out of scope.
-- **Product language:** removed internal/demo wording from the parent-facing UI.
-- **Fixture IDs:** aligned seeded booking/payment IDs with runtime UUID formatting.
-
-The API correction resulted in:
-
-- `GET /api/students`
-- `GET /api/trial-classes`
-- `POST /api/bookings`
-- `POST /api/bookings/:bookingId/payment-attempts`
-- `GET /api/trial-classes/:trialClassId/roster`
+- **SQLite instead of Postgres:** AI initially leaned toward the production stack. I chose SQLite because it keeps the take-home portable and quick to run, while documenting Postgres as the production direction.
+- **Parent data model:** AI considered adding a `parents` table from the suggested model. I omitted it because authentication and ownership were out of scope, so it would not enforce a meaningful relationship.
+- **API boundary:** AI initially suggested reading SQLite directly from a Server Component. I chose an explicit REST API so the backend contract remained visible and reusable.
 
 ## What I would change next time
 
-- Define API contracts, statuses, constraints, and concurrency strategy before the first UI pass.
-- Add formatting configuration before creating most files.
-- Maintain a short decision log during implementation.
-- Keep functional and mechanical formatting commits separate from the start.
+- Use Codex's grilling skill before coding to challenge assumptions about scope, data modeling, API boundaries, payment semantics, and concurrency.
+- Save the agreed decisions in a short technical brief and give it to AI during each implementation step.
+- Ask AI to perform a final requirement-to-evidence audit before polishing the submission.
 
 ## How I verified the result
 
-- In-memory SQLite tests use the real schema and seed files.
-- Booking tests cover availability, duplicates, full classes, failed payments, and the final seat.
-- Roster tests cover confirmed-only, empty, and missing rosters.
-- ESLint, Prettier, and TypeScript checks pass.
-- `next build` passes.
-- Desktop/mobile browser review covered navigation, class switching, layout, and console errors.
-- GitHub Actions repeats tests and static checks on pushes and pull requests.
-- `npm run demo:last-seat-race` verifies the required race through the real API.
+- **Automated tests:** Vitest uses an in-memory SQLite database with the real schema and seed data. Tests cover availability, duplicates, full classes, failed payments, the last seat, and confirmed-only rosters.
+- **Static checks:** ESLint, Prettier, and TypeScript validate code quality, formatting, and types.
+- **Build and CI:** `next build` verifies the production build. GitHub Actions repeats tests and static checks on pushes and pull requests.
+- **Functional review:** Browser checks cover desktop/mobile layouts, navigation, class switching, and console errors. `npm run demo:last-seat-race` verifies the required race through the real API.
 
 Local verification:
 
