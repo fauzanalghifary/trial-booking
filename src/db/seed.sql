@@ -17,23 +17,23 @@ INSERT INTO trial_classes (
 
 -- Volcano Lab has exactly three confirmed students: the required last-seat case.
 INSERT INTO bookings (id, student_id, trial_class_id, status, created_at, updated_at) VALUES
-  ('seed-volcano-ava', 'ava', 'volcano-lab', 'confirmed', '2026-08-01T09:00:00Z', '2026-08-01T09:01:00Z'),
-  ('seed-volcano-noah', 'noah', 'volcano-lab', 'confirmed', '2026-08-01T09:02:00Z', '2026-08-01T09:03:00Z'),
-  ('seed-volcano-zoe', 'zoe', 'volcano-lab', 'confirmed', '2026-08-01T09:04:00Z', '2026-08-01T09:05:00Z'),
-  ('seed-mars-liam', 'liam', 'mission-to-mars', 'confirmed', '2026-08-01T09:06:00Z', '2026-08-01T09:07:00Z'),
-  ('seed-plants-ava', 'ava', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:08:00Z', '2026-08-01T09:09:00Z'),
-  ('seed-plants-noah', 'noah', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:10:00Z', '2026-08-01T09:11:00Z'),
-  ('seed-plants-ella', 'ella', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:12:00Z', '2026-08-01T09:13:00Z'),
-  ('seed-plants-finn', 'finn', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:14:00Z', '2026-08-01T09:15:00Z'),
-  ('seed-failed-payment', 'leo', 'mission-to-mars', 'payment_failed', '2026-08-01T09:16:00Z', '2026-08-01T09:17:00Z');
+  ('10000000-0000-4000-8000-000000000001', 'ava', 'volcano-lab', 'confirmed', '2026-08-01T09:00:00Z', '2026-08-01T09:01:00Z'),
+  ('10000000-0000-4000-8000-000000000002', 'noah', 'volcano-lab', 'confirmed', '2026-08-01T09:02:00Z', '2026-08-01T09:03:00Z'),
+  ('10000000-0000-4000-8000-000000000003', 'zoe', 'volcano-lab', 'confirmed', '2026-08-01T09:04:00Z', '2026-08-01T09:05:00Z'),
+  ('10000000-0000-4000-8000-000000000004', 'liam', 'mission-to-mars', 'confirmed', '2026-08-01T09:06:00Z', '2026-08-01T09:07:00Z'),
+  ('10000000-0000-4000-8000-000000000005', 'ava', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:08:00Z', '2026-08-01T09:09:00Z'),
+  ('10000000-0000-4000-8000-000000000006', 'noah', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:10:00Z', '2026-08-01T09:11:00Z'),
+  ('10000000-0000-4000-8000-000000000007', 'ella', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:12:00Z', '2026-08-01T09:13:00Z'),
+  ('10000000-0000-4000-8000-000000000008', 'finn', 'secret-life-of-plants', 'confirmed', '2026-08-01T09:14:00Z', '2026-08-01T09:15:00Z'),
+  ('10000000-0000-4000-8000-000000000009', 'leo', 'mission-to-mars', 'payment_failed', '2026-08-01T09:16:00Z', '2026-08-01T09:17:00Z');
 
 INSERT INTO payment_attempts (id, booking_id, outcome, failure_reason, recorded_at) VALUES
-  ('seed-payment-volcano-ava', 'seed-volcano-ava', 'succeeded', NULL, '2026-08-01T09:01:00Z'),
-  ('seed-payment-volcano-noah', 'seed-volcano-noah', 'succeeded', NULL, '2026-08-01T09:03:00Z'),
-  ('seed-payment-volcano-zoe', 'seed-volcano-zoe', 'succeeded', NULL, '2026-08-01T09:05:00Z'),
-  ('seed-payment-mars-liam', 'seed-mars-liam', 'succeeded', NULL, '2026-08-01T09:07:00Z'),
-  ('seed-payment-plants-ava', 'seed-plants-ava', 'succeeded', NULL, '2026-08-01T09:09:00Z'),
-  ('seed-payment-plants-noah', 'seed-plants-noah', 'succeeded', NULL, '2026-08-01T09:11:00Z'),
-  ('seed-payment-plants-ella', 'seed-plants-ella', 'succeeded', NULL, '2026-08-01T09:13:00Z'),
-  ('seed-payment-plants-finn', 'seed-plants-finn', 'succeeded', NULL, '2026-08-01T09:15:00Z'),
-  ('seed-payment-failed', 'seed-failed-payment', 'failed', 'card_declined', '2026-08-01T09:17:00Z');
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'succeeded', NULL, '2026-08-01T09:01:00Z'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', 'succeeded', NULL, '2026-08-01T09:03:00Z'),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000003', 'succeeded', NULL, '2026-08-01T09:05:00Z'),
+  ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000004', 'succeeded', NULL, '2026-08-01T09:07:00Z'),
+  ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000005', 'succeeded', NULL, '2026-08-01T09:09:00Z'),
+  ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000006', 'succeeded', NULL, '2026-08-01T09:11:00Z'),
+  ('20000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000007', 'succeeded', NULL, '2026-08-01T09:13:00Z'),
+  ('20000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000008', 'succeeded', NULL, '2026-08-01T09:15:00Z'),
+  ('20000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000009', 'failed', 'card_declined', '2026-08-01T09:17:00Z');
