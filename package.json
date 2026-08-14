@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:fresh": "npm run db:reset && npm run dev",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
