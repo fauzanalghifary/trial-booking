@@ -105,11 +105,13 @@ The script changes demo data. Run `npm run dev:fresh` afterward to restore it.
 
 ### Data model and fixtures
 
-- **Entities**
-- `students`: children available for trial booking
-- `trial_classes`: classes available for trial booking
-  - `bookings`: student/class relationship and status
-  - `payment_attempts`: payment-result history
+```mermaid
+erDiagram
+    STUDENTS ||--o{ BOOKINGS : makes
+    TRIAL_CLASSES ||--o{ BOOKINGS : receives
+    BOOKINGS ||--o{ PAYMENT_ATTEMPTS : has
+```
+
 - **Integrity**
   - SQLite `STRICT` tables, foreign keys, and `CHECK` constraints reject invalid states.
   - Transactional records use UUIDs; readable IDs identify stable students and classes.
