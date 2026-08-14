@@ -7,11 +7,10 @@ import type {
   PaymentAttemptResultApiResource,
   PaymentOutcome,
 } from "@/lib/api-types";
-import { database } from "./client";
+import { getDatabase } from "./client";
+import type { DatabaseConnection } from "./types";
 
-export type RecordPaymentConflict =
-  | "booking_not_found"
-  | "booking_not_payable";
+export type RecordPaymentConflict = "booking_not_found" | "booking_not_payable";
 
 export class RecordPaymentError extends Error {
   constructor(public readonly reason: RecordPaymentConflict) {
@@ -21,8 +20,7 @@ export class RecordPaymentError extends Error {
 }
 
 export type RecordPaymentResult =
-  | { kind: "recorded"; data: PaymentAttemptResultApiResource }
-  | { kind: "class_full" };
+  { kind: "recorded"; data: PaymentAttemptResultApiResource } | { kind: "class_full" };
 
 type BookingRow = {
   id: string;
@@ -49,14 +47,20 @@ function toBookingResource(row: BookingRow): BookingApiResource {
   };
 }
 
-const recordPaymentTransaction = database.transaction(
-  (bookingId: string, outcome: PaymentOutcome): RecordPaymentResult => {
-    const booking = database
-      .prepare(`
+function runPaymentTransaction(
+  connection: DatabaseConnection,
+  bookingId: string,
+  outcome: PaymentOutcome,
+): RecordPaymentResult {
+  const transaction = connection.transaction((): RecordPaymentResult => {
+    const booking = connection
+      .prepare(
+        `
         SELECT id, student_id, trial_class_id, status, created_at, updated_at
         FROM bookings
         WHERE id = ?
-      `)
+      `,
+      )
       .get(bookingId) as BookingRow | undefined;
 
     if (!booking) {
@@ -76,25 +80,24 @@ const recordPaymentTransaction = database.transaction(
     };
 
     if (outcome === "failed") {
-      database
-        .prepare(`
+      connection
+        .prepare(
+          `
           INSERT INTO payment_attempts (
             id, booking_id, outcome, failure_reason, recorded_at
           ) VALUES (?, ?, 'failed', ?, ?)
-        `)
-        .run(
-          paymentAttempt.id,
-          bookingId,
-          paymentAttempt.failureReason,
-          paymentAttempt.recordedAt,
-        );
+        `,
+        )
+        .run(paymentAttempt.id, bookingId, paymentAttempt.failureReason, paymentAttempt.recordedAt);
 
-      database
-        .prepare(`
+      connection
+        .prepare(
+          `
           UPDATE bookings
           SET status = 'payment_failed', updated_at = ?
           WHERE id = ?
-        `)
+        `,
+        )
         .run(paymentAttempt.recordedAt, bookingId);
 
       return {
@@ -110,8 +113,9 @@ const recordPaymentTransaction = database.transaction(
       };
     }
 
-    const capacity = database
-      .prepare(`
+    const capacity = connection
+      .prepare(
+        `
         SELECT
           tc.capacity,
           COUNT(confirmed.id) AS confirmed_seats
@@ -121,43 +125,52 @@ const recordPaymentTransaction = database.transaction(
          AND confirmed.status = 'confirmed'
         WHERE tc.id = ?
         GROUP BY tc.id
-      `)
+      `,
+      )
       .get(booking.trial_class_id) as CapacityRow;
 
     if (capacity.confirmed_seats >= capacity.capacity) {
-      database
-        .prepare(`
+      connection
+        .prepare(
+          `
           INSERT INTO payment_attempts (
             id, booking_id, outcome, failure_reason, recorded_at
           ) VALUES (?, ?, 'failed', 'class_full', ?)
-        `)
+        `,
+        )
         .run(paymentAttempt.id, bookingId, paymentAttempt.recordedAt);
 
-      database
-        .prepare(`
+      connection
+        .prepare(
+          `
           UPDATE bookings
           SET status = 'class_full', updated_at = ?
           WHERE id = ?
-        `)
+        `,
+        )
         .run(paymentAttempt.recordedAt, bookingId);
 
       return { kind: "class_full" };
     }
 
-    database
-      .prepare(`
+    connection
+      .prepare(
+        `
         INSERT INTO payment_attempts (
           id, booking_id, outcome, failure_reason, recorded_at
         ) VALUES (?, ?, 'succeeded', NULL, ?)
-      `)
+      `,
+      )
       .run(paymentAttempt.id, bookingId, paymentAttempt.recordedAt);
 
-    database
-      .prepare(`
+    connection
+      .prepare(
+        `
         UPDATE bookings
         SET status = 'confirmed', updated_at = ?
         WHERE id = ?
-      `)
+      `,
+      )
       .run(paymentAttempt.recordedAt, bookingId);
 
     return {
@@ -171,13 +184,16 @@ const recordPaymentTransaction = database.transaction(
         paymentAttempt,
       },
     };
-  },
-);
+  });
+
+  return transaction.immediate();
+}
 
 export function recordPaymentAttempt(
   bookingId: string,
   outcome: PaymentOutcome,
+  connection: DatabaseConnection = getDatabase(),
 ): RecordPaymentResult {
   // BEGIN IMMEDIATE serializes the capacity recheck and confirmation write.
-  return recordPaymentTransaction.immediate(bookingId, outcome);
+  return runPaymentTransaction(connection, bookingId, outcome);
 }

@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { TrialClassApiResource } from "@/lib/api-types";
-import { database } from "./client";
+import { getDatabase } from "./client";
+import type { DatabaseConnection } from "./types";
 
 type TrialClassRow = {
   id: string;
@@ -16,9 +17,12 @@ type TrialClassRow = {
   color: TrialClassApiResource["color"];
 };
 
-export function listTrialClasses(): TrialClassApiResource[] {
-  const rows = database
-    .prepare(`
+export function listTrialClasses(
+  connection: DatabaseConnection = getDatabase(),
+): TrialClassApiResource[] {
+  const rows = connection
+    .prepare(
+      `
       SELECT
         tc.id,
         tc.title,
@@ -36,7 +40,8 @@ export function listTrialClasses(): TrialClassApiResource[] {
        AND b.status = 'confirmed'
       GROUP BY tc.id
       ORDER BY tc.starts_at, tc.id
-    `)
+    `,
+    )
     .all() as TrialClassRow[];
 
   return rows.map((row) => {

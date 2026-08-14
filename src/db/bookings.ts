@@ -2,13 +2,11 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import type { BookingApiResource } from "@/lib/api-types";
-import { database } from "./client";
+import { getDatabase } from "./client";
+import type { DatabaseConnection } from "./types";
 
 export type CreateBookingConflict =
-  | "student_not_found"
-  | "trial_class_not_found"
-  | "class_full"
-  | "duplicate_booking";
+  "student_not_found" | "trial_class_not_found" | "class_full" | "duplicate_booking";
 
 export class CreateBookingError extends Error {
   constructor(public readonly reason: CreateBookingConflict) {
@@ -23,28 +21,23 @@ type TrialClassAvailabilityRow = {
 };
 
 function hasSqliteCode(error: unknown, code: string): boolean {
-  return Boolean(
-    error
-      && typeof error === "object"
-      && "code" in error
-      && error.code === code,
-  );
+  return Boolean(error && typeof error === "object" && "code" in error && error.code === code);
 }
 
 export function createPendingBooking(
   studentId: string,
   trialClassId: string,
+  connection: DatabaseConnection = getDatabase(),
 ): BookingApiResource {
-  const studentExists = database
-    .prepare("SELECT 1 FROM students WHERE id = ?")
-    .get(studentId);
+  const studentExists = connection.prepare("SELECT 1 FROM students WHERE id = ?").get(studentId);
 
   if (!studentExists) {
     throw new CreateBookingError("student_not_found");
   }
 
-  const trialClass = database
-    .prepare(`
+  const trialClass = connection
+    .prepare(
+      `
       SELECT
         tc.capacity,
         COUNT(b.id) AS confirmed_seats
@@ -54,7 +47,8 @@ export function createPendingBooking(
        AND b.status = 'confirmed'
       WHERE tc.id = ?
       GROUP BY tc.id
-    `)
+    `,
+    )
     .get(trialClassId) as TrialClassAvailabilityRow | undefined;
 
   if (!trialClass) {
@@ -69,8 +63,9 @@ export function createPendingBooking(
   const timestamp = new Date().toISOString();
 
   try {
-    database
-      .prepare(`
+    connection
+      .prepare(
+        `
         INSERT INTO bookings (
           id,
           student_id,
@@ -79,7 +74,8 @@ export function createPendingBooking(
           created_at,
           updated_at
         ) VALUES (?, ?, ?, 'pending_payment', ?, ?)
-      `)
+      `,
+      )
       .run(id, studentId, trialClassId, timestamp, timestamp);
   } catch (error) {
     if (hasSqliteCode(error, "SQLITE_CONSTRAINT_UNIQUE")) {

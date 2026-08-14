@@ -18,9 +18,10 @@ function openDatabase() {
   return database;
 }
 
-export const database =
-  globalForDatabase.trialBookingDatabase ?? openDatabase();
+export function getDatabase(): Database.Database {
+  if (!globalForDatabase.trialBookingDatabase) {
+    globalForDatabase.trialBookingDatabase = openDatabase();
+  }
 
-if (process.env.NODE_ENV !== "production") {
-  globalForDatabase.trialBookingDatabase = database;
+  return globalForDatabase.trialBookingDatabase;
 }
