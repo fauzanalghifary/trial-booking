@@ -21,6 +21,31 @@ export type TrialClassApiResource = {
   color: "coral" | "blue" | "mint";
 };
 
+export type BookingStatus =
+  | "pending_payment"
+  | "confirmed"
+  | "payment_failed"
+  | "class_full"
+  | "cancelled";
+
+export type BookingApiResource = {
+  id: string;
+  studentId: string;
+  trialClassId: string;
+  status: BookingStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CreateBookingRequest = {
+  studentId: string;
+  trialClassId: string;
+};
+
+export type ApiResource<T> = {
+  data: T;
+};
+
 export type ApiCollection<T> = {
   data: T[];
 };
