@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listStudents } from "@/db/queries";
+import { listStudents } from "@/db/students";
 import type { ApiCollection, ApiError, StudentApiResource } from "@/lib/api-types";
 
 export const dynamic = "force-dynamic";

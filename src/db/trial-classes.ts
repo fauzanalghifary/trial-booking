@@ -1,15 +1,7 @@
 import "server-only";
 
-import type { StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
+import type { TrialClassApiResource } from "@/lib/api-types";
 import { database } from "./client";
-
-type StudentRow = {
-  id: string;
-  name: string;
-  age: number;
-  initials: string;
-  color: StudentApiResource["color"];
-};
 
 type TrialClassRow = {
   id: string;
@@ -23,16 +15,6 @@ type TrialClassRow = {
   icon: TrialClassApiResource["icon"];
   color: TrialClassApiResource["color"];
 };
-
-export function listStudents(): StudentApiResource[] {
-  return database
-    .prepare(`
-      SELECT id, name, age, initials, color
-      FROM students
-      ORDER BY name, id
-    `)
-    .all() as StudentRow[];
-}
 
 export function listTrialClasses(): TrialClassApiResource[] {
   const rows = database

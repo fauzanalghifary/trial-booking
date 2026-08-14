@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listTrialClasses } from "@/db/queries";
+import { listTrialClasses } from "@/db/trial-classes";
 import type { ApiCollection, ApiError, TrialClassApiResource } from "@/lib/api-types";
 
 export const dynamic = "force-dynamic";
