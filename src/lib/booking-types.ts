@@ -18,3 +18,10 @@ export type TrialClass = {
   icon: "volcano" | "orbit" | "leaf";
   color: "coral" | "blue" | "mint";
 };
+
+export type PendingBooking = {
+  id: string;
+  child: BookingChild;
+  trialClass: TrialClass;
+  status: "pending_payment";
+};

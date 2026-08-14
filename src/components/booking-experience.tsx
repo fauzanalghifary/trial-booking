@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { PendingBooking } from "@/lib/booking-types";
 import { children, trialClasses } from "@/lib/mock-data";
+import { BookingSubmitted } from "./booking-submitted";
 import { BookingSummary } from "./booking-summary";
 import { BrandMark } from "./brand-mark";
 import { ChildSelector } from "./child-selector";
@@ -11,8 +13,19 @@ import { TrialClassCard } from "./trial-class-card";
 export function BookingExperience() {
   const [selectedChildId, setSelectedChildId] = useState(children[0].id);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
+  const [submittedBooking, setSubmittedBooking] = useState<PendingBooking | null>(null);
   const selectedChild = children.find((child) => child.id === selectedChildId) ?? children[0];
   const selectedClass = trialClasses.find((trialClass) => trialClass.id === selectedClassId);
+
+  function submitBooking() {
+    if (!selectedClass) return;
+    setSubmittedBooking({
+      id: `TB-${Date.now().toString(36).slice(-6).toUpperCase()}`,
+      child: selectedChild,
+      trialClass: selectedClass,
+      status: "pending_payment",
+    });
+  }
 
   return (
     <main>
@@ -21,6 +34,9 @@ export function BookingExperience() {
         <div className="flex items-center gap-3 text-sm text-muted"><span className="max-[700px]:hidden">Need help?</span><a className="rounded-full border border-line px-3.5 py-2 font-bold text-ink no-underline" href="mailto:hello@ottodot.com">Talk to us</a></div>
       </header>
 
+      {submittedBooking ? (
+        <BookingSubmitted booking={submittedBooking} onChangeBooking={() => setSubmittedBooking(null)} />
+      ) : (
       <div className="mx-auto w-[calc(100%_-_48px)] max-w-[1180px] pt-[72px] pb-24 max-[700px]:w-[calc(100%_-_32px)] max-[700px]:max-w-[560px] max-[700px]:pt-12 max-[700px]:pb-[68px]" id="top">
         <section className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,.6fr)] items-end gap-14 pb-[54px] max-[980px]:grid-cols-1 max-[980px]:gap-[22px] max-[700px]:pb-[42px]" aria-labelledby="page-title">
           <div>
@@ -47,9 +63,10 @@ export function BookingExperience() {
               </div>
             </section>
           </div>
-          <BookingSummary child={selectedChild} trialClass={selectedClass} />
+          <BookingSummary child={selectedChild} trialClass={selectedClass} onSubmit={submitBooking} />
         </div>
       </div>
+      )}
     </main>
   );
 }
