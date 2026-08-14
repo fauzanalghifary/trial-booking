@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "prettier:check": "prettier --check .",
-    "db:reset": "node scripts/reset-db.mjs"
+    "db:reset": "node scripts/reset-db.mjs",
+    "demo:last-seat-race": "node scripts/demo-last-seat-race.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

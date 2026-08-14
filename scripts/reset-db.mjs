@@ -4,8 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dataDirectory = path.join(projectRoot, "data");
-const databasePath = path.join(dataDirectory, "trial-booking.db");
+const databasePath = process.env.DATABASE_PATH
+  ? path.resolve(process.env.DATABASE_PATH)
+  : path.join(projectRoot, "data", "trial-booking.db");
+const dataDirectory = path.dirname(databasePath);
 const schemaPath = path.join(projectRoot, "src", "db", "schema.sql");
 const seedPath = path.join(projectRoot, "src", "db", "seed.sql");
 

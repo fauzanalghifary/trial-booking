@@ -75,6 +75,29 @@ The tests use an isolated in-memory SQLite database. They cover:
 - two pending bookings competing for the final seat
 - confirmed-only, empty, and missing class rosters
 
+### Demonstrate the last-seat race
+
+Start the application from clean seed data in one terminal:
+
+```bash
+npm run dev:fresh
+```
+
+Then run the API-level simulation in a second terminal:
+
+```bash
+npm run demo:last-seat-race
+```
+
+The script creates pending bookings for User A (Maya) and User B (Leo) against the seeded 3/4 Volcano Lab. User B completes payment first, then User A attempts payment from the stale pending booking. The script verifies that:
+
+- User B becomes `confirmed`
+- User A receives `409 class_full_after_payment`
+- the class finishes at 4/4 rather than 5/4
+- only the winning student appears on the confirmed roster
+
+The simulation changes local demo data. Run `npm run dev:fresh` afterward to restore the original fixtures. Set `BASE_URL` to target a server on a different local port.
+
 ## Seed data
 
 The reset command applies [`src/db/schema.sql`](src/db/schema.sql) and [`src/db/seed.sql`](src/db/seed.sql). The fixtures include:
