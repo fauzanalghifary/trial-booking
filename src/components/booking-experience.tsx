@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ApiCollection, StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
+import { fetchCollection } from "@/lib/api-client";
+import type { StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
 import type { BookingChild, PaymentAttempt, PendingBooking, TrialClass } from "@/lib/booking-types";
 import { BookingDataState } from "./booking-data-state";
 import { BookingSubmitted } from "./booking-submitted";
@@ -14,21 +15,6 @@ import { TrialClassCard } from "./trial-class-card";
 type LoadState = "loading" | "ready" | "error";
 
 const classTimeZone = "Asia/Jakarta";
-
-async function fetchCollection<T>(url: string, signal: AbortSignal): Promise<T[]> {
-  const response = await fetch(url, { cache: "no-store", signal });
-  const payload: unknown = await response.json();
-
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
-
-  if (!payload || typeof payload !== "object" || !("data" in payload) || !Array.isArray((payload as ApiCollection<T>).data)) {
-    throw new Error("The server returned an invalid collection");
-  }
-
-  return (payload as ApiCollection<T>).data;
-}
 
 function formatTrialClass(trialClass: TrialClassApiResource): TrialClass {
   const startsAt = new Date(trialClass.startsAt);
