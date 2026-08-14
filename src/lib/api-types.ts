@@ -42,6 +42,25 @@ export type CreateBookingRequest = {
   trialClassId: string;
 };
 
+export type PaymentOutcome = "succeeded" | "failed";
+
+export type CreatePaymentAttemptRequest = {
+  outcome: PaymentOutcome;
+};
+
+export type PaymentAttemptApiResource = {
+  id: string;
+  bookingId: string;
+  outcome: PaymentOutcome;
+  failureReason: string | null;
+  recordedAt: string;
+};
+
+export type PaymentAttemptResultApiResource = {
+  booking: BookingApiResource;
+  paymentAttempt: PaymentAttemptApiResource;
+};
+
 export type ApiResource<T> = {
   data: T;
 };
