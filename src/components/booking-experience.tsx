@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiClientError, fetchCollection, postResource } from "@/lib/api-client";
 import type {
@@ -20,9 +19,9 @@ import type {
 import { BookingDataState } from "./booking-data-state";
 import { BookingSubmitted } from "./booking-submitted";
 import { BookingSummary } from "./booking-summary";
-import { BrandMark } from "./brand-mark";
 import { ChildSelector } from "./child-selector";
 import { StepHeading } from "./step-heading";
+import { SiteHeader } from "./site-header";
 import { TrialClassCard } from "./trial-class-card";
 
 type LoadState = "loading" | "ready" | "error";
@@ -235,17 +234,7 @@ export function BookingExperience() {
 
   return (
     <main>
-      <header className="flex min-h-[82px] items-center border-b border-ink/10 bg-white/90 px-[clamp(24px,5vw,76px)] backdrop-blur-[14px] max-[700px]:min-h-[70px] max-[700px]:px-5">
-        <Link
-          aria-label="Ottodot trial booking home"
-          className="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-[-1px] text-blue no-underline transition-opacity hover:opacity-75 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
-          href="/"
-          onClick={returnToBookingStart}
-        >
-          <BrandMark />
-          <span>ottodot</span>
-        </Link>
-      </header>
+      <SiteHeader current="booking" onHomeClick={returnToBookingStart} />
 
       {loadState === "loading" ? (
         <BookingDataState state="loading" />

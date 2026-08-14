@@ -51,6 +51,33 @@ export async function fetchCollection<T>(url: string, signal: AbortSignal): Prom
   return payload.data as T[];
 }
 
+export async function fetchResource<T>(url: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(url, { cache: "no-store", signal });
+  const payload: unknown = await response.json();
+
+  if (!response.ok) {
+    if (isApiError(payload)) {
+      throw new ApiClientError(payload.error.message, response.status, payload.error.code);
+    }
+
+    throw new ApiClientError(
+      `Request failed with status ${response.status}`,
+      response.status,
+      "request_failed",
+    );
+  }
+
+  if (!isApiResource(payload)) {
+    throw new ApiClientError(
+      "The server returned an invalid resource",
+      response.status,
+      "invalid_response",
+    );
+  }
+
+  return payload.data as T;
+}
+
 export async function postResource<TRequest, TResponse>(
   url: string,
   body: TRequest,

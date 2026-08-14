@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CreateBookingError, createPendingBooking } from "./bookings";
 import { RecordPaymentError, recordPaymentAttempt } from "./payment-attempts";
+import { getTrialClassRoster } from "./rosters";
 import { listCurrentStudents } from "./students";
 import { listTrialClasses } from "./trial-classes";
 
@@ -133,5 +134,37 @@ describe("trial booking service", () => {
     );
     expect(repeatedPaymentError).toBeInstanceOf(RecordPaymentError);
     expect((repeatedPaymentError as RecordPaymentError).reason).toBe("booking_not_payable");
+  });
+
+  it("returns confirmed students in a trial class roster", () => {
+    const roster = getTrialClassRoster("volcano-lab", connection);
+
+    expect(roster).toMatchObject({
+      trialClass: {
+        id: "volcano-lab",
+        confirmedSeats: 3,
+        availableSeats: 1,
+      },
+    });
+    expect(roster?.students.map((student) => student.name)).toEqual(["Ava", "Noah", "Zoe"]);
+  });
+
+  it("excludes pending and failed bookings from the roster", () => {
+    createPendingBooking("maya", "mission-to-mars", connection);
+
+    const roster = getTrialClassRoster("mission-to-mars", connection);
+
+    expect(roster?.students.map((student) => student.name)).toEqual(["Liam"]);
+    expect(roster?.trialClass.confirmedSeats).toBe(1);
+  });
+
+  it("returns an empty roster for a class without confirmed bookings", () => {
+    connection.prepare("DELETE FROM bookings WHERE trial_class_id = ?").run("volcano-lab");
+
+    expect(getTrialClassRoster("volcano-lab", connection)).toMatchObject({
+      trialClass: { confirmedSeats: 0, availableSeats: 4 },
+      students: [],
+    });
+    expect(getTrialClassRoster("missing-class", connection)).toBeNull();
   });
 });
