@@ -13,6 +13,11 @@
 # production
 /build
 
+# local database
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+
 # local environment files
 .env*
 !.env.example
