@@ -14,6 +14,8 @@ type BookingSummaryProps = {
 };
 
 export function BookingSummary({ child, trialClass, onSubmit }: BookingSummaryProps) {
+  const canContinue = Boolean(trialClass);
+
   return (
     <aside className="sticky top-7 rounded-[26px] border-[1.5px] border-ink bg-white p-6 shadow-[7px_7px_0_var(--color-yellow)] max-[980px]:static max-[980px]:w-full max-[980px]:max-w-[540px]" aria-labelledby="summary-heading">
       <div className="flex justify-between font-utility text-[9px] font-extrabold tracking-[.11em] text-muted uppercase"><p>Booking summary</p><span className="rounded-md bg-[#edf2fb] px-[7px] py-1 text-blue">Trial class</span></div>
@@ -28,9 +30,11 @@ export function BookingSummary({ child, trialClass, onSubmit }: BookingSummaryPr
       )}
       <div className="mt-[21px] mb-[17px] flex items-end justify-between border-t border-line pt-[18px] text-[13px] text-muted"><span>Trial class</span><strong className="font-display text-[26px] text-ink">{trialClass ? "$20" : "—"}</strong></div>
       <button
-        className={`flex w-full items-center justify-between rounded-[14px] px-[17px] py-[15px] text-[13px] font-extrabold text-white transition duration-150 ${trialClass ? "cursor-pointer bg-blue hover:bg-[#2459cf]" : "cursor-not-allowed bg-[#c7d0df]"}`}
-        disabled={!trialClass}
-        onClick={onSubmit}
+        aria-disabled={!canContinue}
+        className={`flex w-full items-center justify-between rounded-[14px] px-[17px] py-[15px] text-[13px] font-extrabold text-white transition duration-150 ${canContinue ? "cursor-pointer bg-blue hover:bg-[#2459cf]" : "cursor-not-allowed bg-[#c7d0df]"}`}
+        onClick={() => {
+          if (canContinue) onSubmit();
+        }}
         type="button"
       >
         Continue to payment<span aria-hidden="true">→</span>

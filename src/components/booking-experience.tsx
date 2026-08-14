@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PendingBooking } from "@/lib/booking-types";
+import type { PaymentAttempt, PendingBooking } from "@/lib/booking-types";
 import { children, trialClasses } from "@/lib/mock-data";
 import { BookingSubmitted } from "./booking-submitted";
 import { BookingSummary } from "./booking-summary";
@@ -14,6 +14,7 @@ export function BookingExperience() {
   const [selectedChildId, setSelectedChildId] = useState(children[0].id);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [submittedBooking, setSubmittedBooking] = useState<PendingBooking | null>(null);
+  const [paymentAttempt, setPaymentAttempt] = useState<PaymentAttempt | null>(null);
   const selectedChild = children.find((child) => child.id === selectedChildId) ?? children[0];
   const selectedClass = trialClasses.find((trialClass) => trialClass.id === selectedClassId);
 
@@ -25,6 +26,22 @@ export function BookingExperience() {
       trialClass: selectedClass,
       status: "pending_payment",
     });
+    setPaymentAttempt(null);
+  }
+
+  function payForBooking() {
+    if (!submittedBooking) return;
+    setPaymentAttempt({
+      id: `PAY-${Date.now().toString(36).slice(-6).toUpperCase()}`,
+      bookingId: submittedBooking.id,
+      outcome: "succeeded",
+      recordedAt: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+    });
+  }
+
+  function changeBooking() {
+    setSubmittedBooking(null);
+    setPaymentAttempt(null);
   }
 
   return (
@@ -35,7 +52,12 @@ export function BookingExperience() {
       </header>
 
       {submittedBooking ? (
-        <BookingSubmitted booking={submittedBooking} onChangeBooking={() => setSubmittedBooking(null)} />
+        <BookingSubmitted
+          booking={submittedBooking}
+          paymentAttempt={paymentAttempt}
+          onChangeBooking={changeBooking}
+          onPay={payForBooking}
+        />
       ) : (
       <div className="mx-auto w-[calc(100%_-_48px)] max-w-[1180px] pt-[72px] pb-24 max-[700px]:w-[calc(100%_-_32px)] max-[700px]:max-w-[560px] max-[700px]:pt-12 max-[700px]:pb-[68px]" id="top">
         <section className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,.6fr)] items-end gap-14 pb-[54px] max-[980px]:grid-cols-1 max-[980px]:gap-[22px] max-[700px]:pb-[42px]" aria-labelledby="page-title">

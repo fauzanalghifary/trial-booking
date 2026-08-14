@@ -25,3 +25,12 @@ export type PendingBooking = {
   trialClass: TrialClass;
   status: "pending_payment";
 };
+
+export type PaymentOutcome = "succeeded" | "failed";
+
+export type PaymentAttempt = {
+  id: string;
+  bookingId: string;
+  outcome: PaymentOutcome;
+  recordedAt: string;
+};
