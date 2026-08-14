@@ -1,8 +1,4 @@
-import type {
-  BookingStatus,
-  PaymentAttemptApiResource,
-  StudentApiResource,
-} from "./api-types";
+import type { BookingStatus, PaymentAttemptApiResource, StudentApiResource } from "./api-types";
 
 export type BookingChild = StudentApiResource;
 

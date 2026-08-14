@@ -22,11 +22,7 @@ export type TrialClassApiResource = {
 };
 
 export type BookingStatus =
-  | "pending_payment"
-  | "confirmed"
-  | "payment_failed"
-  | "class_full"
-  | "cancelled";
+  "pending_payment" | "confirmed" | "payment_failed" | "class_full" | "cancelled";
 
 export type BookingApiResource = {
   id: string;

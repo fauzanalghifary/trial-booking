@@ -11,14 +11,12 @@ type RouteContext = {
   params: Promise<{ bookingId: string }>;
 };
 
-function isCreatePaymentAttemptRequest(
-  value: unknown,
-): value is CreatePaymentAttemptRequest {
+function isCreatePaymentAttemptRequest(value: unknown): value is CreatePaymentAttemptRequest {
   return Boolean(
-    value
-      && typeof value === "object"
-      && "outcome" in value
-      && (value.outcome === "succeeded" || value.outcome === "failed"),
+    value &&
+    typeof value === "object" &&
+    "outcome" in value &&
+    (value.outcome === "succeeded" || value.outcome === "failed"),
   );
 }
 
@@ -40,11 +38,7 @@ export async function POST(request: Request, context: RouteContext) {
   }
 
   if (!isCreatePaymentAttemptRequest(body)) {
-    return errorResponse(
-      "invalid_request",
-      "outcome must be either succeeded or failed.",
-      400,
-    );
+    return errorResponse("invalid_request", "outcome must be either succeeded or failed.", 400);
   }
 
   try {

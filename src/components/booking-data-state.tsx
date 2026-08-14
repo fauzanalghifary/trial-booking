@@ -1,7 +1,5 @@
 type BookingDataStateProps =
-  | { state: "loading" }
-  | { state: "error"; onRetry: () => void }
-  | { state: "empty" };
+  { state: "loading" } | { state: "error"; onRetry: () => void } | { state: "empty" };
 
 export function BookingDataState(props: BookingDataStateProps) {
   const loading = props.state === "loading";
@@ -25,20 +23,34 @@ export function BookingDataState(props: BookingDataStateProps) {
       role={error ? "alert" : "status"}
     >
       <div className="w-full rounded-[28px] border-[1.5px] border-ink bg-white px-8 py-14 text-center shadow-[8px_8px_0_var(--color-yellow)] max-[700px]:px-6 max-[700px]:py-10">
-        <span className={`mx-auto mb-7 ${error ? "grid size-14 place-items-center rounded-[18px] bg-[#ffe2dc] font-display text-2xl font-black text-[#a8442f]" : "empty-orbit block"}`} aria-hidden="true">
+        <span
+          className={`mx-auto mb-7 ${error ? "grid size-14 place-items-center rounded-[18px] bg-[#ffe2dc] font-display text-2xl font-black text-[#a8442f]" : "empty-orbit block"}`}
+          aria-hidden="true"
+        >
           {error ? "!" : null}
         </span>
         <p className="font-utility text-[10px] font-extrabold tracking-[.11em] text-blue uppercase">
           {loading ? "Checking availability" : error ? "Try that again" : "No classes scheduled"}
         </p>
-        <h1 className="mt-3 font-display text-[clamp(34px,6vw,52px)] leading-[1.05] font-bold tracking-[-.045em]">{title}</h1>
+        <h1 className="mt-3 font-display text-[clamp(34px,6vw,52px)] leading-[1.05] font-bold tracking-[-.045em]">
+          {title}
+        </h1>
         <p className="mx-auto mt-4 max-w-[470px] text-[15px] leading-7 text-muted">{description}</p>
         {error ? (
-          <button className="mt-7 cursor-pointer rounded-full bg-blue px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_4px_0_#1746b8] transition hover:-translate-y-px hover:bg-[#2459cf]" onClick={props.onRetry} type="button">
+          <button
+            className="mt-7 cursor-pointer rounded-full bg-blue px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_4px_0_#1746b8] transition hover:-translate-y-px hover:bg-[#2459cf]"
+            onClick={props.onRetry}
+            type="button"
+          >
             Try again
           </button>
         ) : props.state === "empty" ? (
-          <a className="mt-7 inline-flex rounded-full border-[1.5px] border-ink px-6 py-3 text-sm font-extrabold text-ink no-underline hover:border-blue hover:text-blue" href="mailto:hello@ottodot.com">Talk to us</a>
+          <a
+            className="mt-7 inline-flex rounded-full border-[1.5px] border-ink px-6 py-3 text-sm font-extrabold text-ink no-underline hover:border-blue hover:text-blue"
+            href="mailto:hello@ottodot.com"
+          >
+            Talk to us
+          </a>
         ) : null}
       </div>
     </section>

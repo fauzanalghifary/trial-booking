@@ -13,19 +13,32 @@
 }
 
 @layer base {
-  * { box-sizing: border-box; }
-  html { min-width: 320px; scroll-behavior: smooth; }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+  }
   body {
     min-height: 100vh;
     margin: 0;
     background:
-      radial-gradient(circle at 12% 18%, rgb(49 105 232 / 7%) 0 2px, transparent 2.5px) 0 0 / 28px 28px,
+      radial-gradient(circle at 12% 18%, rgb(49 105 232 / 7%) 0 2px, transparent 2.5px) 0 0 / 28px
+        28px,
       var(--color-powder);
     color: var(--color-ink);
     font-family: var(--font-body);
   }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  button:focus-visible, a:focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 3px; }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--color-yellow);
+    outline-offset: 3px;
+  }
 }
 
 .seat-dot {
@@ -36,7 +49,10 @@
   background: white;
 }
 
-.seat-dot--taken { border-color: #b8c3d6; background: #b8c3d6; }
+.seat-dot--taken {
+  border-color: #b8c3d6;
+  background: #b8c3d6;
+}
 
 .empty-orbit {
   position: relative;
@@ -59,6 +75,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: .01ms !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

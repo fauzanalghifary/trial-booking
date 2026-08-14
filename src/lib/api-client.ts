@@ -15,10 +15,7 @@ export class ApiClientError extends Error {
 
 function isApiCollection(payload: unknown): payload is ApiCollection<unknown> {
   return Boolean(
-    payload
-      && typeof payload === "object"
-      && "data" in payload
-      && Array.isArray(payload.data),
+    payload && typeof payload === "object" && "data" in payload && Array.isArray(payload.data),
   );
 }
 
@@ -30,12 +27,12 @@ function isApiError(payload: unknown): payload is ApiError {
   if (!payload || typeof payload !== "object" || !("error" in payload)) return false;
   const error = payload.error;
   return Boolean(
-    error
-      && typeof error === "object"
-      && "code" in error
-      && typeof error.code === "string"
-      && "message" in error
-      && typeof error.message === "string",
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    "message" in error &&
+    typeof error.message === "string",
   );
 }
 

@@ -9,14 +9,14 @@ import type {
 
 function isCreateBookingRequest(value: unknown): value is CreateBookingRequest {
   return Boolean(
-    value
-      && typeof value === "object"
-      && "studentId" in value
-      && typeof value.studentId === "string"
-      && value.studentId.trim().length > 0
-      && "trialClassId" in value
-      && typeof value.trialClassId === "string"
-      && value.trialClassId.trim().length > 0,
+    value &&
+    typeof value === "object" &&
+    "studentId" in value &&
+    typeof value.studentId === "string" &&
+    value.studentId.trim().length > 0 &&
+    "trialClassId" in value &&
+    typeof value.trialClassId === "string" &&
+    value.trialClassId.trim().length > 0,
   );
 }
 
@@ -37,18 +37,11 @@ export async function POST(request: Request) {
   }
 
   if (!isCreateBookingRequest(body)) {
-    return errorResponse(
-      "invalid_request",
-      "studentId and trialClassId are required.",
-      400,
-    );
+    return errorResponse("invalid_request", "studentId and trialClassId are required.", 400);
   }
 
   try {
-    const booking = createPendingBooking(
-      body.studentId.trim(),
-      body.trialClassId.trim(),
-    );
+    const booking = createPendingBooking(body.studentId.trim(), body.trialClassId.trim());
 
     return NextResponse.json<ApiResource<BookingApiResource>>(
       { data: booking },
@@ -60,7 +53,11 @@ export async function POST(request: Request) {
         case "student_not_found":
           return errorResponse("student_not_found", "The selected student was not found.", 404);
         case "trial_class_not_found":
-          return errorResponse("trial_class_not_found", "The selected trial class was not found.", 404);
+          return errorResponse(
+            "trial_class_not_found",
+            "The selected trial class was not found.",
+            404,
+          );
         case "class_full":
           return errorResponse("class_full", "The selected trial class is already full.", 409);
         case "duplicate_booking":
@@ -73,10 +70,6 @@ export async function POST(request: Request) {
     }
 
     console.error("Failed to create booking", error);
-    return errorResponse(
-      "booking_unavailable",
-      "The booking could not be created right now.",
-      500,
-    );
+    return errorResponse("booking_unavailable", "The booking could not be created right now.", 500);
   }
 }

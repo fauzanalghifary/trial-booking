@@ -33,7 +33,8 @@ try {
   }
 
   const summary = database
-    .prepare(`
+    .prepare(
+      `
       SELECT
         tc.title,
         tc.capacity,
@@ -44,7 +45,8 @@ try {
        AND b.status = 'confirmed'
       GROUP BY tc.id
       ORDER BY tc.starts_at
-    `)
+    `,
+    )
     .all();
 
   console.log(`Reset SQLite database at ${databasePath}`);
