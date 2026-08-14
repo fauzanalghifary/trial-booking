@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import type { PaymentAttempt, PendingBooking } from "@/lib/booking-types";
-import { children, trialClasses } from "@/lib/mock-data";
+import { useEffect, useState } from "react";
+import type { ApiCollection, StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
+import type { BookingChild, PaymentAttempt, PendingBooking, TrialClass } from "@/lib/booking-types";
+import { BookingDataState } from "./booking-data-state";
 import { BookingSubmitted } from "./booking-submitted";
 import { BookingSummary } from "./booking-summary";
 import { BrandMark } from "./brand-mark";
@@ -10,16 +11,78 @@ import { ChildSelector } from "./child-selector";
 import { StepHeading } from "./step-heading";
 import { TrialClassCard } from "./trial-class-card";
 
+type LoadState = "loading" | "ready" | "error";
+
+const classTimeZone = "Asia/Jakarta";
+
+async function fetchCollection<T>(url: string, signal: AbortSignal): Promise<T[]> {
+  const response = await fetch(url, { cache: "no-store", signal });
+  const payload: unknown = await response.json();
+
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+
+  if (!payload || typeof payload !== "object" || !("data" in payload) || !Array.isArray((payload as ApiCollection<T>).data)) {
+    throw new Error("The server returned an invalid collection");
+  }
+
+  return (payload as ApiCollection<T>).data;
+}
+
+function formatTrialClass(trialClass: TrialClassApiResource): TrialClass {
+  const startsAt = new Date(trialClass.startsAt);
+  const endsAt = new Date(startsAt.getTime() + trialClass.durationMinutes * 60_000);
+  const day = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: classTimeZone }).format(startsAt);
+  const date = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", timeZone: classTimeZone }).format(startsAt);
+  const timeFormatter = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: classTimeZone });
+
+  return {
+    ...trialClass,
+    day,
+    date,
+    time: `${timeFormatter.format(startsAt)}–${timeFormatter.format(endsAt)}`,
+  };
+}
+
 export function BookingExperience() {
-  const [selectedChildId, setSelectedChildId] = useState(children[0].id);
+  const [children, setChildren] = useState<BookingChild[]>([]);
+  const [trialClasses, setTrialClasses] = useState<TrialClass[]>([]);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [submittedBooking, setSubmittedBooking] = useState<PendingBooking | null>(null);
   const [paymentAttempt, setPaymentAttempt] = useState<PaymentAttempt | null>(null);
   const selectedChild = children.find((child) => child.id === selectedChildId) ?? children[0];
   const selectedClass = trialClasses.find((trialClass) => trialClass.id === selectedClassId);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    Promise.all([
+      fetchCollection<StudentApiResource>("/api/students", controller.signal),
+      fetchCollection<TrialClassApiResource>("/api/trial-classes", controller.signal),
+    ])
+      .then(([studentResources, trialClassResources]) => {
+        const formattedClasses = trialClassResources.map(formatTrialClass);
+        setChildren(studentResources);
+        setTrialClasses(formattedClasses);
+        setSelectedChildId((current) => studentResources.some((student) => student.id === current) ? current : studentResources[0]?.id ?? null);
+        setSelectedClassId((current) => formattedClasses.some((trialClass) => trialClass.id === current && !trialClass.isFull) ? current : null);
+        setLoadState("ready");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        console.error("Failed to load booking data", error);
+        setLoadState("error");
+      });
+
+    return () => controller.abort();
+  }, [loadAttempt]);
+
   function submitBooking() {
-    if (!selectedClass) return;
+    if (!selectedChild || !selectedClass) return;
     setSubmittedBooking({
       id: `TB-${Date.now().toString(36).slice(-6).toUpperCase()}`,
       child: selectedChild,
@@ -44,6 +107,11 @@ export function BookingExperience() {
     setPaymentAttempt(null);
   }
 
+  function retryLoading() {
+    setLoadState("loading");
+    setLoadAttempt((attempt) => attempt + 1);
+  }
+
   return (
     <main>
       <header className="flex min-h-[82px] items-center justify-between border-b border-ink/10 bg-white/90 px-[clamp(24px,5vw,76px)] backdrop-blur-[14px] max-[700px]:min-h-[70px] max-[700px]:px-5">
@@ -51,7 +119,13 @@ export function BookingExperience() {
         <div className="flex items-center gap-3 text-sm text-muted"><span className="max-[700px]:hidden">Need help?</span><a className="rounded-full border border-line px-3.5 py-2 font-bold text-ink no-underline" href="mailto:hello@ottodot.com">Talk to us</a></div>
       </header>
 
-      {submittedBooking ? (
+      {loadState === "loading" ? (
+        <BookingDataState state="loading" />
+      ) : loadState === "error" ? (
+        <BookingDataState state="error" onRetry={retryLoading} />
+      ) : !selectedChild || trialClasses.length === 0 ? (
+        <BookingDataState state="empty" />
+      ) : submittedBooking ? (
         <BookingSubmitted
           booking={submittedBooking}
           paymentAttempt={paymentAttempt}
@@ -70,7 +144,7 @@ export function BookingExperience() {
 
         <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-[clamp(28px,4vw,56px)] max-[980px]:grid-cols-1">
           <div className="grid gap-[54px]">
-            <ChildSelector options={children} selectedId={selectedChildId} onSelect={setSelectedChildId} />
+            <ChildSelector options={children} selectedId={selectedChild.id} onSelect={setSelectedChildId} />
             <section className="min-w-0" aria-labelledby="class-heading">
               <StepHeading step={2} kicker="Then, find the right time" title="Choose a science adventure" id="class-heading" />
               <div className="grid gap-[13px]">

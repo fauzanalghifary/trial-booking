@@ -17,6 +17,10 @@
 /data/*.db
 /data/*.db-shm
 /data/*.db-wal
+/identifier.sqlite
+
+# JetBrains IDE
+/.idea/
 
 # local environment files
 .env*

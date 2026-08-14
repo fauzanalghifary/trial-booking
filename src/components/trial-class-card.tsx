@@ -11,7 +11,7 @@ const iconClasses: Record<TrialClass["color"], string> = {
 type TrialClassCardProps = { trialClass: TrialClass; selected: boolean; onSelect: () => void };
 
 export function TrialClassCard({ trialClass, selected, onSelect }: TrialClassCardProps) {
-  const full = trialClass.confirmedSeats === 4;
+  const full = trialClass.isFull;
   const selectedClasses = selected ? "border-blue shadow-[5px_5px_0_rgb(49_105_232_/_15%)]" : "border-line";
   const availabilityClasses = full ? "bg-[#f8f9fc]" : "bg-white hover:-translate-y-0.5 hover:border-[#aab9d4]";
 
@@ -23,7 +23,7 @@ export function TrialClassCard({ trialClass, selected, onSelect }: TrialClassCar
       <div className={`min-w-0 ${full ? "opacity-55" : ""}`}>
         <div className="flex items-start justify-between gap-5 max-[700px]:gap-2">
           <div><p className="font-utility text-[9px] font-extrabold tracking-[.11em] text-muted uppercase">{trialClass.topic}</p><h3 className="mt-[3px] font-display text-xl font-bold tracking-[-.025em] max-[700px]:text-[17px]">{trialClass.title}</h3></div>
-          <SeatIndicator confirmedSeats={trialClass.confirmedSeats} />
+          <SeatIndicator capacity={trialClass.capacity} confirmedSeats={trialClass.confirmedSeats} />
         </div>
         <dl className="mt-[15px] flex gap-6 max-[700px]:grid max-[700px]:grid-cols-2 max-[700px]:gap-x-4 max-[700px]:gap-y-2.5">
           <div className="min-w-0 max-[700px]:col-span-2"><dt className="font-utility text-[8px] font-extrabold tracking-[.11em] text-[#8994a9] uppercase">Date</dt><dd className="mt-[3px] text-xs font-semibold whitespace-nowrap text-[#43506a] max-[700px]:whitespace-normal">{trialClass.day}, {trialClass.date}</dd></div>

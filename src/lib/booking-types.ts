@@ -1,10 +1,6 @@
-export type BookingChild = {
-  id: string;
-  name: string;
-  age: number;
-  initials: string;
-  color: "yellow" | "coral";
-};
+import type { StudentApiResource } from "./api-types";
+
+export type BookingChild = StudentApiResource;
 
 export type TrialClass = {
   id: string;
@@ -14,7 +10,10 @@ export type TrialClass = {
   date: string;
   time: string;
   teacher: string;
+  capacity: number;
   confirmedSeats: number;
+  availableSeats: number;
+  isFull: boolean;
   icon: "volcano" | "orbit" | "leaf";
   color: "coral" | "blue" | "mint";
 };
