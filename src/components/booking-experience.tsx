@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiClientError, fetchCollection, postResource } from "@/lib/api-client";
 import type {
@@ -166,11 +167,18 @@ export function BookingExperience() {
     setLoadAttempt((attempt) => attempt + 1);
   }
 
+  function returnToBookingStart() {
+    setSubmittedBooking(null);
+    setPaymentAttempt(null);
+    setSelectedClassId(null);
+    setBookingSubmitError(null);
+    setPaymentSubmitError(null);
+  }
+
   return (
     <main>
-      <header className="flex min-h-[82px] items-center justify-between border-b border-ink/10 bg-white/90 px-[clamp(24px,5vw,76px)] backdrop-blur-[14px] max-[700px]:min-h-[70px] max-[700px]:px-5">
-        <a aria-label="Ottodot home" className="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-[-1px] text-blue no-underline" href="#top"><BrandMark /><span>ottodot</span></a>
-        <div className="flex items-center gap-3 text-sm text-muted"><span className="max-[700px]:hidden">Need help?</span><a className="rounded-full border border-line px-3.5 py-2 font-bold text-ink no-underline" href="mailto:hello@ottodot.com">Talk to us</a></div>
+      <header className="flex min-h-[82px] items-center border-b border-ink/10 bg-white/90 px-[clamp(24px,5vw,76px)] backdrop-blur-[14px] max-[700px]:min-h-[70px] max-[700px]:px-5">
+        <Link aria-label="Ottodot trial booking home" className="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-[-1px] text-blue no-underline transition-opacity hover:opacity-75 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue" href="/" onClick={returnToBookingStart}><BrandMark /><span>ottodot</span></Link>
       </header>
 
       {loadState === "loading" ? (
