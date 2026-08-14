@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchCollection } from "@/lib/api-client";
-import type { StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
+import { ApiClientError, fetchCollection, postResource } from "@/lib/api-client";
+import type { BookingApiResource, CreateBookingRequest, StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
 import type { BookingChild, PaymentAttempt, PendingBooking, TrialClass } from "@/lib/booking-types";
 import { BookingDataState } from "./booking-data-state";
 import { BookingSubmitted } from "./booking-submitted";
@@ -13,6 +13,7 @@ import { StepHeading } from "./step-heading";
 import { TrialClassCard } from "./trial-class-card";
 
 type LoadState = "loading" | "ready" | "error";
+type BookingSubmitState = "idle" | "submitting";
 
 const classTimeZone = "Asia/Jakarta";
 
@@ -40,6 +41,8 @@ export function BookingExperience() {
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [submittedBooking, setSubmittedBooking] = useState<PendingBooking | null>(null);
   const [paymentAttempt, setPaymentAttempt] = useState<PaymentAttempt | null>(null);
+  const [bookingSubmitState, setBookingSubmitState] = useState<BookingSubmitState>("idle");
+  const [bookingSubmitError, setBookingSubmitError] = useState<string | null>(null);
   const selectedChild = children.find((child) => child.id === selectedChildId) ?? children[0];
   const selectedClass = trialClasses.find((trialClass) => trialClass.id === selectedClassId);
 
@@ -67,15 +70,40 @@ export function BookingExperience() {
     return () => controller.abort();
   }, [loadAttempt]);
 
-  function submitBooking() {
-    if (!selectedChild || !selectedClass) return;
-    setSubmittedBooking({
-      id: `TB-${Date.now().toString(36).slice(-6).toUpperCase()}`,
-      child: selectedChild,
-      trialClass: selectedClass,
-      status: "pending_payment",
-    });
-    setPaymentAttempt(null);
+  async function submitBooking() {
+    if (!selectedChild || !selectedClass || bookingSubmitState === "submitting") return;
+
+    setBookingSubmitState("submitting");
+    setBookingSubmitError(null);
+
+    try {
+      const booking = await postResource<CreateBookingRequest, BookingApiResource>(
+        "/api/bookings",
+        { studentId: selectedChild.id, trialClassId: selectedClass.id },
+      );
+
+      setSubmittedBooking({
+        id: booking.id,
+        child: selectedChild,
+        trialClass: selectedClass,
+        status: "pending_payment",
+      });
+      setPaymentAttempt(null);
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === "duplicate_booking") {
+        setBookingSubmitError(`${selectedChild.name} already has an active booking for this class.`);
+      } else if (error instanceof ApiClientError && error.code === "class_full") {
+        setBookingSubmitError("That class just filled up. Choose another adventure.");
+        setTrialClasses((current) => current.map((trialClass) => trialClass.id === selectedClass.id
+          ? { ...trialClass, confirmedSeats: trialClass.capacity, availableSeats: 0, isFull: true }
+          : trialClass));
+        setSelectedClassId(null);
+      } else {
+        setBookingSubmitError("We couldn’t start this booking. Try again.");
+      }
+    } finally {
+      setBookingSubmitState("idle");
+    }
   }
 
   function payForBooking() {
@@ -91,6 +119,7 @@ export function BookingExperience() {
   function changeBooking() {
     setSubmittedBooking(null);
     setPaymentAttempt(null);
+    setBookingSubmitError(null);
   }
 
   function retryLoading() {
@@ -130,7 +159,10 @@ export function BookingExperience() {
 
         <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-[clamp(28px,4vw,56px)] max-[980px]:grid-cols-1">
           <div className="grid gap-[54px]">
-            <ChildSelector options={children} selectedId={selectedChild.id} onSelect={setSelectedChildId} />
+            <ChildSelector options={children} selectedId={selectedChild.id} onSelect={(id) => {
+              setSelectedChildId(id);
+              setBookingSubmitError(null);
+            }} />
             <section className="min-w-0" aria-labelledby="class-heading">
               <StepHeading step={2} kicker="Then, find the right time" title="Choose a science adventure" id="class-heading" />
               <div className="grid gap-[13px]">
@@ -139,13 +171,22 @@ export function BookingExperience() {
                     key={trialClass.id}
                     trialClass={trialClass}
                     selected={trialClass.id === selectedClassId}
-                    onSelect={() => setSelectedClassId(trialClass.id === selectedClassId ? null : trialClass.id)}
+                    onSelect={() => {
+                      setSelectedClassId(trialClass.id === selectedClassId ? null : trialClass.id);
+                      setBookingSubmitError(null);
+                    }}
                   />
                 ))}
               </div>
             </section>
           </div>
-          <BookingSummary child={selectedChild} trialClass={selectedClass} onSubmit={submitBooking} />
+          <BookingSummary
+            child={selectedChild}
+            trialClass={selectedClass}
+            submitting={bookingSubmitState === "submitting"}
+            error={bookingSubmitError}
+            onSubmit={submitBooking}
+          />
         </div>
       </div>
       )}
