@@ -124,15 +124,15 @@ const recordPaymentTransaction = database.transaction(
       `)
       .get(booking.trial_class_id) as CapacityRow;
 
-    database
-      .prepare(`
-        INSERT INTO payment_attempts (
-          id, booking_id, outcome, failure_reason, recorded_at
-        ) VALUES (?, ?, 'succeeded', NULL, ?)
-      `)
-      .run(paymentAttempt.id, bookingId, paymentAttempt.recordedAt);
-
     if (capacity.confirmed_seats >= capacity.capacity) {
+      database
+        .prepare(`
+          INSERT INTO payment_attempts (
+            id, booking_id, outcome, failure_reason, recorded_at
+          ) VALUES (?, ?, 'failed', 'class_full', ?)
+        `)
+        .run(paymentAttempt.id, bookingId, paymentAttempt.recordedAt);
+
       database
         .prepare(`
           UPDATE bookings
@@ -143,6 +143,14 @@ const recordPaymentTransaction = database.transaction(
 
       return { kind: "class_full" };
     }
+
+    database
+      .prepare(`
+        INSERT INTO payment_attempts (
+          id, booking_id, outcome, failure_reason, recorded_at
+        ) VALUES (?, ?, 'succeeded', NULL, ?)
+      `)
+      .run(paymentAttempt.id, bookingId, paymentAttempt.recordedAt);
 
     database
       .prepare(`

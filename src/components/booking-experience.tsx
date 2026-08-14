@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { ApiClientError, fetchCollection, postResource } from "@/lib/api-client";
-import type { BookingApiResource, CreateBookingRequest, StudentApiResource, TrialClassApiResource } from "@/lib/api-types";
-import type { BookingChild, PaymentAttempt, PendingBooking, TrialClass } from "@/lib/booking-types";
+import type {
+  BookingApiResource,
+  CreateBookingRequest,
+  CreatePaymentAttemptRequest,
+  PaymentAttemptResultApiResource,
+  StudentApiResource,
+  TrialClassApiResource,
+} from "@/lib/api-types";
+import type { BookingChild, PaymentAttempt, SubmittedBooking, TrialClass } from "@/lib/booking-types";
 import { BookingDataState } from "./booking-data-state";
 import { BookingSubmitted } from "./booking-submitted";
 import { BookingSummary } from "./booking-summary";
@@ -14,6 +21,7 @@ import { TrialClassCard } from "./trial-class-card";
 
 type LoadState = "loading" | "ready" | "error";
 type BookingSubmitState = "idle" | "submitting";
+type PaymentSubmitState = "idle" | "processing";
 
 const classTimeZone = "Asia/Jakarta";
 
@@ -39,10 +47,12 @@ export function BookingExperience() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
-  const [submittedBooking, setSubmittedBooking] = useState<PendingBooking | null>(null);
+  const [submittedBooking, setSubmittedBooking] = useState<SubmittedBooking | null>(null);
   const [paymentAttempt, setPaymentAttempt] = useState<PaymentAttempt | null>(null);
   const [bookingSubmitState, setBookingSubmitState] = useState<BookingSubmitState>("idle");
   const [bookingSubmitError, setBookingSubmitError] = useState<string | null>(null);
+  const [paymentSubmitState, setPaymentSubmitState] = useState<PaymentSubmitState>("idle");
+  const [paymentSubmitError, setPaymentSubmitError] = useState<string | null>(null);
   const selectedChild = children.find((child) => child.id === selectedChildId) ?? children[0];
   const selectedClass = trialClasses.find((trialClass) => trialClass.id === selectedClassId);
 
@@ -106,20 +116,49 @@ export function BookingExperience() {
     }
   }
 
-  function payForBooking() {
-    if (!submittedBooking) return;
-    setPaymentAttempt({
-      id: `PAY-${Date.now().toString(36).slice(-6).toUpperCase()}`,
-      bookingId: submittedBooking.id,
-      outcome: "succeeded",
-      recordedAt: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
-    });
+  async function payForBooking() {
+    if (!submittedBooking || submittedBooking.status !== "pending_payment" || paymentSubmitState === "processing") return;
+
+    setPaymentSubmitState("processing");
+    setPaymentSubmitError(null);
+
+    try {
+      const result = await postResource<CreatePaymentAttemptRequest, PaymentAttemptResultApiResource>(
+        `/api/bookings/${submittedBooking.id}/payment-attempts`,
+        { outcome: "succeeded" },
+      );
+
+      setSubmittedBooking((current) => current ? { ...current, status: result.booking.status } : current);
+      setPaymentAttempt(result.paymentAttempt);
+      setTrialClasses((current) => current.map((trialClass) => trialClass.id === submittedBooking.trialClass.id
+        ? {
+            ...trialClass,
+            confirmedSeats: trialClass.confirmedSeats + 1,
+            availableSeats: Math.max(0, trialClass.availableSeats - 1),
+            isFull: trialClass.availableSeats <= 1,
+          }
+        : trialClass));
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === "class_full_after_payment") {
+        setSubmittedBooking((current) => current ? { ...current, status: "class_full" } : current);
+        setTrialClasses((current) => current.map((trialClass) => trialClass.id === submittedBooking.trialClass.id
+          ? { ...trialClass, confirmedSeats: trialClass.capacity, availableSeats: 0, isFull: true }
+          : trialClass));
+      } else if (error instanceof ApiClientError && error.code === "booking_not_payable") {
+        setPaymentSubmitError("This booking is no longer awaiting payment.");
+      } else {
+        setPaymentSubmitError("Payment couldn’t be completed. Check your connection and try again.");
+      }
+    } finally {
+      setPaymentSubmitState("idle");
+    }
   }
 
   function changeBooking() {
     setSubmittedBooking(null);
     setPaymentAttempt(null);
     setBookingSubmitError(null);
+    setPaymentSubmitError(null);
   }
 
   function retryLoading() {
@@ -144,6 +183,8 @@ export function BookingExperience() {
         <BookingSubmitted
           booking={submittedBooking}
           paymentAttempt={paymentAttempt}
+          paymentProcessing={paymentSubmitState === "processing"}
+          paymentError={paymentSubmitError}
           onChangeBooking={changeBooking}
           onPay={payForBooking}
         />

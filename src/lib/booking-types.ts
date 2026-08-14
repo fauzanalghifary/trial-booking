@@ -1,4 +1,8 @@
-import type { StudentApiResource } from "./api-types";
+import type {
+  BookingStatus,
+  PaymentAttemptApiResource,
+  StudentApiResource,
+} from "./api-types";
 
 export type BookingChild = StudentApiResource;
 
@@ -18,18 +22,11 @@ export type TrialClass = {
   color: "coral" | "blue" | "mint";
 };
 
-export type PendingBooking = {
+export type SubmittedBooking = {
   id: string;
   child: BookingChild;
   trialClass: TrialClass;
-  status: "pending_payment";
+  status: BookingStatus;
 };
 
-export type PaymentOutcome = "succeeded" | "failed";
-
-export type PaymentAttempt = {
-  id: string;
-  bookingId: string;
-  outcome: PaymentOutcome;
-  recordedAt: string;
-};
+export type PaymentAttempt = PaymentAttemptApiResource;
