@@ -11,12 +11,27 @@ type StudentRow = {
   color: StudentApiResource["color"];
 };
 
-export function listStudents(): StudentApiResource[] {
-  return database
+// Authentication and households are outside this take-home. These IDs model
+// the children belonging to the synthetic current user; other students remain
+// in the database as seeded roster fixtures.
+const currentStudentIds = ["maya", "leo"] as const;
+
+export function listCurrentStudents(): StudentApiResource[] {
+  const students = database
     .prepare(`
       SELECT id, name, age, initials, color
       FROM students
-      ORDER BY name, id
+      WHERE id IN (?, ?)
     `)
-    .all() as StudentRow[];
+    .all(...currentStudentIds) as StudentRow[];
+
+  const displayOrder = new Map<string, number>(
+    currentStudentIds.map((id, index) => [id, index]),
+  );
+
+  return students.sort(
+    (left, right) =>
+      (displayOrder.get(left.id) ?? Number.MAX_SAFE_INTEGER)
+      - (displayOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER),
+  );
 }

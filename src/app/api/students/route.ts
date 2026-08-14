@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { listStudents } from "@/db/students";
+import { listCurrentStudents } from "@/db/students";
 import type { ApiCollection, ApiError, StudentApiResource } from "@/lib/api-types";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export function GET() {
   try {
     return NextResponse.json<ApiCollection<StudentApiResource>>(
-      { data: listStudents() },
+      { data: listCurrentStudents() },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
